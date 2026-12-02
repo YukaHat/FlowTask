@@ -42,7 +42,9 @@
 
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
+html { overflow-x: hidden; }
 body {
+    overflow-x: clip;
     background: var(--bg);
     color: var(--ink);
     font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
@@ -320,8 +322,9 @@ td button:hover { border-color: var(--accent); color: var(--accent); }
     body { padding-bottom: 64px; }
     .sidebar { inset: auto 0 0 0; width: 100%; flex-direction: row; padding: 0; border-right: 0; border-top: 1px solid var(--line); }
     .sidebar-top, .workspace, .sidebar-user { display: none; }
-    .nav-list { flex-direction: row; width: 100%; overflow-x: auto; scrollbar-width: none; }
-    .nav { flex: 1 0 auto; flex-direction: column; gap: 2px; padding: 8px 3px; font-size: 10.5px; border-radius: 0; justify-content: center; }
+    .nav-list { flex-direction: row; width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .nav-list::-webkit-scrollbar { display: none; }
+    .nav { flex: 1 0 auto; min-width: 70px; scroll-snap-align: start; flex-direction: column; gap: 2px; padding: 8px 6px; font-size: 10.5px; border-radius: 0; justify-content: center; }
     .nav.active::before { left: 20%; right: 20%; top: 0; bottom: auto; width: auto; height: 3px; border-radius: 0 0 3px 3px; }
     .nav span:not(#noticeCount) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #noticeCount { position: absolute; top: 4px; right: 14%; margin: 0; }
