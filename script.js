@@ -738,8 +738,8 @@ function renderDashboard() {
                 labels: ["Chưa làm", "Đang làm", "Hoàn thành"],
                 datasets: [{
                     data: [todo, doing, done],
-                    backgroundColor: ["#b9c0c9", "#2447d6", "#1d7a4f"],
-                    borderWidth: 2, borderColor: "#fff",
+                    backgroundColor: [cssVar("--line-strong"), cssVar("--accent"), cssVar("--green")],
+                    borderWidth: 2, borderColor: cssVar("--surface"),
                     hoverOffset: 6
                 }]
             },
@@ -750,7 +750,7 @@ function renderDashboard() {
                 plugins: {
                     legend: {
                         position: "bottom",
-                        labels: { color: "#1c2024", padding: 18, usePointStyle: true }
+                        labels: { color: cssVar("--ink"), padding: 18, usePointStyle: true }
                     }
                 }
             }
@@ -1387,4 +1387,30 @@ renderDashboard = function () { _renderDashboard(); renderToday(); };
 
 document.addEventListener("keydown", e => {
     if (e.key === "Escape") document.querySelectorAll(".modal.show").forEach(m => m.classList.remove("show"));
+});
+
+
+// ---- Giao diện sáng / tối ----
+function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function applyTheme(theme, save) {
+    document.documentElement.dataset.theme = theme;
+    if (save) { try { localStorage.setItem("tf_theme", theme); } catch (e) {} }
+    document.querySelectorAll(".theme-toggle").forEach(b => b.setAttribute("aria-pressed", theme === "dark"));
+    const dash = document.getElementById("dashboard");
+    if (dash && !dash.hidden && !document.getElementById("app").hidden) renderDashboard();
+}
+
+function toggleTheme() {
+    applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true);
+}
+
+applyTheme(document.documentElement.dataset.theme || "light", false);
+
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
+    let saved = null;
+    try { saved = localStorage.getItem("tf_theme"); } catch (err) {}
+    if (!saved) applyTheme(e.matches ? "dark" : "light", false);
 });
