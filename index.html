@@ -15,6 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232447d6'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -28,37 +29,61 @@
     <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
 </button>
 
-    <div class="auth-card">
-        <h1>TaskFlow</h1>
-        <p>Quản lý công việc cá nhân và nhóm nhỏ</p>
-
-        <div class="auth-tabs">
-            <button id="tabLogin" class="active" onclick="setAuthMode('login')">Đăng nhập</button>
-            <button id="tabRegister" onclick="setAuthMode('register')">Đăng ký</button>
+    <aside class="auth-art" aria-hidden="true">
+        <div class="auth-brand"><svg class="logo-mark " viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M9 16.5l4.5 4.5L23 11" fill="none" style="stroke:var(--mark-check,#fff)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>TaskFlow</span></div>
+        <div>
+            <h2>Biết hôm nay cần làm gì.</h2>
+            <p>Việc quá hạn và đến hạn luôn nằm ở đầu trang.</p>
+            <div class="mk">
+                <div class="mk-title">Cần làm hôm nay</div>
+                <div class="mk-row"><i class="sd sd-todo"></i><b>Nộp báo cáo cuối kỳ</b><span class="late">Quá hạn 1 ngày</span></div>
+                <div class="mk-row"><i class="sd sd-doing"></i><b>Họp nhóm đồ án</b><span class="now">Hôm nay</span></div>
+                <div class="mk-row"><i class="sd sd-done"></i><b>Gửi slide cho thầy</b><span>Đã xong</span></div>
+            </div>
         </div>
+    </aside>
 
-        <div class="auth-fields">
-            <input id="authName" placeholder="Tên tài khoản (tối thiểu 3 ký tự)" autocomplete="username"
-                   onkeydown="if(event.key==='Enter') authenticate()">
-            <input id="authPass" type="password" placeholder="Mật khẩu (tối thiểu 4 ký tự)" autocomplete="current-password"
-                   onkeydown="if(event.key==='Enter') authenticate()">
-        </div>
+    <section class="auth-card">
+        <div class="auth-inner">
+            <div class="auth-brand small"><svg class="logo-mark " viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M9 16.5l4.5 4.5L23 11" fill="none" style="stroke:var(--mark-check,#fff)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>TaskFlow</span></div>
+            <h1 id="authTitle">Đăng nhập</h1>
+            <p class="auth-sub" id="authSub">Chào mừng quay lại. Nhập tài khoản để tiếp tục.</p>
 
-        <button class="btn primary full" id="authSubmit" onclick="authenticate()">Đăng nhập</button>
+            <div class="auth-tabs" role="group" aria-label="Chế độ">
+                <button id="tabLogin" class="active" onclick="setAuthMode('login')">Đăng nhập</button>
+                <button id="tabRegister" onclick="setAuthMode('register')">Đăng ký</button>
+            </div>
 
-        <div class="auth-divider"><span>hoặc</span></div>
+            <div class="auth-field">
+                <label for="authName">Tên tài khoản</label>
+                <input id="authName" autocomplete="username" onkeydown="if(event.key==='Enter') authenticate()">
+                <small>Tối thiểu 3 ký tự</small>
+            </div>
+            <div class="auth-field">
+                <label for="authPass">Mật khẩu</label>
+                <div class="pass-wrap">
+                    <input id="authPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter') authenticate()">
+                    <button type="button" class="pass-toggle" onclick="togglePass()" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+                </div>
+                <small>Tối thiểu 4 ký tự</small>
+            </div>
 
-        <button class="btn google-btn full" id="googleLogin" onclick="loginWithGoogle()">
-            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+            <p id="authError" class="error" role="alert"></p>
+            <button class="btn primary full" id="authSubmit" onclick="authenticate()">Đăng nhập</button>
+
+            <div class="auth-divider"><span>hoặc</span></div>
+
+            <button class="btn google-btn full" id="googleLogin" onclick="loginWithGoogle()">
+                <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
                 <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
                 <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
                 <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
                 <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
             </svg>
-            Tiếp tục với Google
-        </button>
-        <p id="authError" class="error"></p>
-    </div>
+                Tiếp tục với Google
+            </button>
+        </div>
+    </section>
 </div>
 
 <!-- ỨNG DỤNG CHÍNH -->
@@ -67,7 +92,7 @@
     <aside class="sidebar">
         <div class="sidebar-top">
             <div class="brand">
-                TaskFlow
+                <svg class="logo-mark " viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M9 16.5l4.5 4.5L23 11" fill="none" style="stroke:var(--mark-check,#fff)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>TaskFlow
             </div>
             <button class="mobile-logout" onclick="logout()" title="Đăng xuất">↪</button>
         </div>

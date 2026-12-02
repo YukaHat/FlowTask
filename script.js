@@ -121,9 +121,24 @@ function setAuthMode(mode) {
     document.getElementById("tabLogin")?.classList.toggle("active", mode === "login");
     document.getElementById("tabRegister")?.classList.toggle("active", mode === "register");
 
+    document.getElementById("authTitle").textContent = mode === "login" ? "Đăng nhập" : "Tạo tài khoản";
+    document.getElementById("authSub").textContent = mode === "login"
+        ? "Chào mừng quay lại. Nhập tài khoản để tiếp tục."
+        : "Tài khoản được lưu trên trình duyệt này.";
+    document.getElementById("authPass").autocomplete = mode === "login" ? "current-password" : "new-password";
     const error = document.getElementById("authError");
     error.style.color = "";
     error.textContent = "";
+}
+
+function togglePass() {
+    const input = document.getElementById("authPass");
+    const btn = document.querySelector(".pass-toggle");
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    btn.textContent = show ? "Ẩn" : "Hiện";
+    btn.setAttribute("aria-label", show ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+    btn.setAttribute("aria-pressed", show);
 }
 
 function authenticate() {
@@ -149,7 +164,7 @@ function authenticate() {
         persist();
 
         setAuthMode("login");
-        error.style.color = "#10b981";
+        error.style.color = "var(--green)";
         error.textContent = "Đăng ký thành công! Hãy đăng nhập.";
         return;
     }

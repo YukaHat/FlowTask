@@ -84,22 +84,50 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); ou
 .center { text-align: center; }
 
 /* ===== Đăng nhập ===== */
-.auth-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-.auth-card {
-    width: 100%; max-width: 400px; background: var(--surface);
-    border: 1px solid var(--line); border-radius: 12px; padding: 36px 32px;
-}
+.auth-screen { min-height: 100vh; display: flex; }
+.auth-art { flex: 1.1; background: #1b2f8f; color: #fff; --mark-check: #1b2f8f; padding: 48px 56px; display: flex; flex-direction: column; justify-content: space-between; }
+.auth-art .logo-mark { color: #fff; }
+.auth-art h2 { font-size: clamp(28px, 3.4vw, 42px); font-weight: 700; letter-spacing: -0.02em; max-width: 14ch; }
+.auth-art p { margin: 12px 0 28px; color: #c9d3ff; max-width: 38ch; }
+.auth-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.auth-brand.small { color: var(--accent-ink); margin-bottom: 32px; display: none; }
+.logo-mark { width: 28px; height: 28px; color: var(--accent); flex-shrink: 0; }
+.mk { background: var(--surface); color: var(--ink); border-radius: 10px; padding: 6px 18px 8px; max-width: 440px; }
+.mk-title { font-weight: 600; padding: 12px 0; }
+.mk-row { display: grid; grid-template-columns: 16px 1fr auto; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.mk-row span { font-size: 13px; font-weight: 600; color: var(--muted); }
+.mk-row .late { color: var(--red); } .mk-row .now { color: var(--amber); }
+.sd { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted); }
+.sd-doing { border-color: var(--accent); background: linear-gradient(90deg, var(--accent) 50%, transparent 50%); }
+.sd-done { border-color: var(--green); background: var(--green); }
+
+.auth-card { flex: 0 0 min(100%, 560px); display: flex; align-items: center; justify-content: center; padding: 40px 32px; }
+.auth-inner { width: 100%; max-width: 380px; }
 .auth-card h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
-.auth-card > p { color: var(--muted); margin: 6px 0 24px; }
-.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+.auth-sub { color: var(--muted); margin: 6px 0 22px; }
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
 .auth-tabs button { padding: 10px; color: var(--muted); font-weight: 600; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .auth-tabs button.active { color: var(--accent-ink); border-bottom-color: var(--accent); }
-.auth-card input { width: 100%; margin-bottom: 10px; }
-.error { color: var(--red); font-size: 13px; margin-top: 12px; min-height: 18px; }
-.auth-divider { display: flex; align-items: center; gap: 12px; margin: 16px 0 6px; color: var(--muted); font-size: 13px; }
+.auth-field { margin-bottom: 16px; }
+.auth-field label { display: block; font-weight: 600; font-size: 13.5px; margin-bottom: 6px; }
+.auth-field input { width: 100%; }
+.auth-field small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+.pass-wrap { position: relative; }
+.pass-wrap input { padding-right: 64px; }
+.pass-toggle { position: absolute; right: 4px; top: 4px; bottom: 4px; padding: 0 12px; border-radius: 6px; color: var(--accent-ink); font-size: 13px; font-weight: 600; }
+.pass-toggle:hover { background: var(--accent-soft); }
+.error { color: var(--red); font-size: 13.5px; min-height: 20px; margin-bottom: 4px; }
+.auth-divider { display: flex; align-items: center; gap: 12px; margin: 18px 0 8px; color: var(--muted); font-size: 13px; }
 .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .google-btn { display: flex; gap: 10px; margin-top: 10px; }
 .google-btn:disabled { opacity: .6; cursor: wait; }
+.brand { display: flex; align-items: center; gap: 8px; }
+
+@media (max-width: 900px) {
+    .auth-art { display: none; }
+    .auth-card { flex: 1; padding: 24px 20px; }
+    .auth-brand.small { display: flex; }
+}
 
 /* ===== Khung ứng dụng ===== */
 .sidebar {
