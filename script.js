@@ -688,23 +688,27 @@ function renderList() {
         list.sort((a, b) => b.id - a.id);
     }
 
+    const todayStr = dateToday();
     document.getElementById("taskTable").innerHTML =
-        list.map(t => `
+        list.map(t => {
+            const late = t.status !== "done" && t.due && t.due < todayStr;
+            return `
         <tr onclick="openDetail(${t.id})" style="cursor:pointer">
-            <td><b>${esc(t.title)}</b></td>
-            <td>${esc(projectTitle(t.projectId))}</td>
-            <td>@${esc(t.assignee)}</td>
-            <td><span class="priority priority-${t.priority.replace(" ", "-")}">${esc(t.priority)}</span></td>
-            <td>${formatDate(t.due)}</td>
-            <td><span class="status-badge">${statusText(t.status)}</span></td>
-            <td>
+            <td class="c-title"><b>${esc(t.title)}</b></td>
+            <td class="c-project">${esc(projectTitle(t.projectId))}</td>
+            <td class="c-assignee">@${esc(t.assignee)}</td>
+            <td class="c-priority"><span class="priority priority-${t.priority.replace(" ", "-")}">${esc(t.priority)}</span></td>
+            <td class="c-due${late ? " late" : ""}">${late ? "Quá hạn · " : ""}${formatDate(t.due)}</td>
+            <td class="c-status"><span class="status-badge"><i class="sd sd-${t.status}"></i>${statusText(t.status)}</span></td>
+            <td class="c-actions">
                 <button onclick="event.stopPropagation();openDetail(${t.id})">Xem</button>
                 ${t.owner === currentUser ?
                     `<button onclick="event.stopPropagation();editTask(${t.id})">Sửa</button>
-                     <button onclick="event.stopPropagation();deleteTask(${t.id})">Xóa</button>` : ""}
+                     <button class="del" onclick="event.stopPropagation();deleteTask(${t.id})">Xóa</button>` : ""}
             </td>
         </tr>
-        `).join("") ||
+        `;
+        }).join("") ||
         '<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">Không có công việc phù hợp.</td></tr>';
 }
 
