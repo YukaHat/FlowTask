@@ -24,6 +24,7 @@ let editingId = null;
 let activeDetailId = null;
 let activeProjectId = null;
 let calendarDate = new Date();
+let calSelected = null;
 let chart = null;
 
 function read(key, fallback) {
@@ -781,7 +782,9 @@ function renderDashboard() {
 // ==========================================
 
 function moveMonth(direction) {
+    calendarDate.setDate(1);
     calendarDate.setMonth(calendarDate.getMonth() + direction);
+    calSelected = null;
     renderCalendar();
 }
 
@@ -809,6 +812,10 @@ function renderCalendar() {
     const startOffset = (firstDay.getDay() + 6) % 7;
     const userTasks = myTasks();
     const today = dateToday();
+    const monthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
+    const selected = calSelected && calSelected.startsWith(monthKey)
+        ? calSelected
+        : (today.startsWith(monthKey) ? today : `${monthKey}-01`);
 
     for (let i = 0; i < startOffset; i++) {
         html += `<div class="calendar-cell other-month"></div>`;
@@ -825,7 +832,7 @@ function renderCalendar() {
 
         const taskHTML = dayTasks.slice(0, 3).map(t => `
             <div class="calendar-task"
-                 onclick="openDetail(${t.id})">
+                 onclick="event.stopPropagation(); openDetail(${t.id})">
                 ${esc(t.title)}
             </div>
         `).join("");
@@ -835,8 +842,11 @@ function renderCalendar() {
             : "";
 
         html += `
-            <div class="calendar-cell ${date === today ? "today" : ""}">
-                <div class="day-number">${day}</div><span class="wd">${["Chủ nhật","Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7"][new Date(date + "T00:00:00").getDay()]}</span>
+            <div class="calendar-cell ${date === today ? "today" : ""} ${date === selected ? "selected" : ""}"
+                 role="button" tabindex="0" aria-label="Ngày ${day}, ${dayTasks.length} công việc"
+                 onclick="selectDay('${date}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectDay('${date}')}">
+                <div class="day-number">${day}</div>
+                <div class="dots">${dayTasks.slice(0, 3).map(t => `<i class="dot dot-${t.status}"></i>`).join("")}</div><span class="wd">${["Chủ nhật","Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7"][new Date(date + "T00:00:00").getDay()]}</span>
                 ${taskHTML}
                 ${more}
                 ${dayTasks.length === 0
@@ -846,7 +856,13 @@ function renderCalendar() {
         `;
     }
 
+    const pad = (7 - ((startOffset + lastDay.getDate()) % 7)) % 7;
+    for (let i = 0; i < pad; i++) {
+        html += `<div class="calendar-cell other-month"></div>`;
+    }
+
     grid.innerHTML = html;
+    renderDayDetail(selected);
 }
 
 // ==========================================
@@ -1432,3 +1448,22 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
     try { saved = localStorage.getItem("tf_theme"); } catch (err) {}
     if (!saved) applyTheme(e.matches ? "dark" : "light", false);
 });
+
+
+// ---- Lịch: chọn ngày và xem việc của ngày (hiện trên điện thoại) ----
+function selectDay(date) {
+    calSelected = date;
+    renderCalendar();
+}
+
+function renderDayDetail(date) {
+    const el = document.getElementById("dayDetail");
+    if (!el) return;
+    const names = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+    const label = `${names[new Date(date + "T00:00:00").getDay()]}, ${formatDate(date)}`;
+    const list = myTasks().filter(t => t.due === date);
+    el.innerHTML = `<h3>${label}</h3>` + (list.length
+        ? list.map(t => `<button class="today-row" onclick="openDetail(${t.id})"><b>${esc(t.title)}</b><small>${esc(projectTitle(t.projectId))}</small><span class="due">${statusText(t.status)}</span></button>`).join("")
+        : `<p class="muted day-empty">Không có công việc ngày này.</p>`)
+        + `<button class="btn full" onclick="openTask(); const f = document.getElementById('fDue'); if (f) f.value = '${date}'">Tạo công việc ngày này</button>`;
+}
