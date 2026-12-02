@@ -160,7 +160,8 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); ou
 .sidebar-user > button { padding: 8px; border-radius: var(--radius); color: var(--muted); display: grid; place-items: center; }
 .sidebar-user > button:hover { color: var(--red); background: var(--red-soft); }
 
-.main { margin-left: 240px; min-height: 100vh; }
+.main { margin-left: 240px; min-height: 100vh; min-width: 0; }
+.content, .page { min-width: 0; }
 .topbar {
     height: 60px; display: flex; align-items: center; justify-content: space-between;
     padding: 0 32px; position: sticky; top: 0; z-index: 6;
@@ -197,7 +198,9 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); ou
 .stat-card h2 { font-size: 28px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
 .dashboard-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; margin-bottom: 18px; }
-.chart-wrap { height: 230px; position: relative; }
+.dashboard-grid > * { min-width: 0; }
+.chart-wrap { height: 230px; position: relative; min-width: 0; overflow: hidden; }
+.chart-wrap canvas { max-width: 100%; }
 .progress-circle { width: 160px; height: 160px; border-radius: 50%; margin: 10px auto 14px; display: grid; place-items: center; position: relative; background: conic-gradient(var(--accent) 0%, var(--line) 0%); }
 .progress-circle::before { content: ""; position: absolute; width: 126px; height: 126px; border-radius: 50%; background: var(--surface); }
 .progress-circle > div { position: relative; text-align: center; }
