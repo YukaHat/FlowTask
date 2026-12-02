@@ -334,6 +334,9 @@ function showPage(page) {
 
     document.getElementById("pageName").textContent = names[page] || "";
 
+    const activeNav = document.querySelector(".nav.active");
+    if (activeNav && activeNav.scrollIntoView) activeNav.scrollIntoView({ block: "nearest", inline: "center" });
+
     if (page === "dashboard") renderDashboard();
     if (page === "board") {
         updateBoardProjects();
