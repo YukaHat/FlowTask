@@ -94,7 +94,6 @@
             <div class="brand">
                 <svg class="logo-mark " viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M9 16.5l4.5 4.5L23 11" fill="none" style="stroke:var(--mark-check,#fff)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>TaskFlow
             </div>
-            <button class="mobile-logout" onclick="logout()" title="Đăng xuất">↪</button>
         </div>
 
         <div class="workspace">
@@ -380,7 +379,10 @@
                 <div class="panel settings-panel">
                     <h3>Thông tin tài khoản</h3>
                     <p id="accountInfo"></p>
-                    <button class="btn danger" onclick="clearMyTasks()">Xóa toàn bộ công việc của tôi</button>
+                    <div class="settings-actions">
+                        <button class="btn mobile-only" onclick="logout()">Đăng xuất</button>
+                        <button class="btn danger" onclick="clearMyTasks()">Xóa toàn bộ công việc của tôi</button>
+                    </div>
                 </div>
             </section>
 
