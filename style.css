@@ -307,6 +307,8 @@ td button:hover { border-color: var(--accent); color: var(--accent); }
 .calendar-task { display: block; margin-top: 4px; padding: 3px 7px; border-radius: 4px; background: var(--accent-soft); color: var(--accent-ink); font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
 .calendar-task:hover { background: var(--accent-soft-2); }
 .calendar-empty { display: none; }
+.calendar-more { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.wd { display: none; }
 
 /* ===== Mobile ===== */
 @media (max-width: 1050px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .stat-card:nth-child(3) { border-left: 0; } .stat-card:nth-child(n+3) { border-top: 1px solid var(--line); } }
@@ -315,8 +317,8 @@ td button:hover { border-color: var(--accent); color: var(--accent); }
     body { padding-bottom: 64px; }
     .sidebar { inset: auto 0 0 0; width: 100%; flex-direction: row; padding: 0; border-right: 0; border-top: 1px solid var(--line); }
     .sidebar-top, .workspace, .sidebar-user { display: none; }
-    .nav-list { flex-direction: row; width: 100%; }
-    .nav { flex: 1; flex-direction: column; gap: 2px; padding: 8px 2px; font-size: 11px; border-radius: 0; justify-content: center; }
+    .nav-list { flex-direction: row; width: 100%; overflow-x: auto; scrollbar-width: none; }
+    .nav { flex: 1 0 auto; flex-direction: column; gap: 2px; padding: 8px 3px; font-size: 10.5px; border-radius: 0; justify-content: center; }
     .nav.active::before { left: 20%; right: 20%; top: 0; bottom: auto; width: auto; height: 3px; border-radius: 0 0 3px 3px; }
     .nav span:not(#noticeCount) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #noticeCount { position: absolute; top: 4px; right: 14%; margin: 0; }
@@ -331,6 +333,7 @@ td button:hover { border-color: var(--accent); color: var(--accent); }
     .calendar-cell { min-height: 0; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; padding: 10px 12px; }
     .calendar-cell:not(:has(.calendar-task)):not(.today) { display: none; }
     .calendar-task { font-size: 13px; padding: 6px 8px; }
+    .wd { display: inline; margin-left: 8px; color: var(--muted); font-size: 13px; font-weight: 500; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

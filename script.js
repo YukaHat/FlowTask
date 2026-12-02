@@ -324,12 +324,12 @@ function showPage(page) {
 
     const names = {
         dashboard: "Tổng quan",
-        board: "Bảng Kanban",
+        board: "Kanban",
         list: "Danh sách",
         calendar: "Lịch",
-        projects: "Dự án & Nhóm",
+        projects: "Dự án",
         notifications: "Thông báo",
-        settings: "Cài đặt & Dữ liệu"
+        settings: "Cài đặt"
     };
 
     document.getElementById("pageName").textContent = names[page] || "";
@@ -828,12 +828,12 @@ function renderCalendar() {
         `).join("");
 
         const more = dayTasks.length > 3
-            ? `<div class="calendar-empty">+${dayTasks.length - 3} tác vụ khác</div>`
+            ? `<div class="calendar-more">+${dayTasks.length - 3} việc khác</div>`
             : "";
 
         html += `
             <div class="calendar-cell ${date === today ? "today" : ""}">
-                <div class="day-number">${day}</div>
+                <div class="day-number">${day}</div><span class="wd">${["Chủ nhật","Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7"][new Date(date + "T00:00:00").getDay()]}</span>
                 ${taskHTML}
                 ${more}
                 ${dayTasks.length === 0
