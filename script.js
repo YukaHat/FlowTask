@@ -896,30 +896,44 @@ function createProject() {
 }
 
 function renderProjects() {
+    const initial = name => esc(String(name).slice(0, 1).toUpperCase());
+
     document.getElementById("projectList").innerHTML =
         myProjects().map(p => {
-            const count = tasks.filter(t => Number(t.projectId) === p.id).length;
+            const list = tasks.filter(t => Number(t.projectId) === p.id);
+            const done = list.filter(t => t.status === "done").length;
+            const pct = list.length ? Math.round(done / list.length * 100) : 0;
             const members = p.members || [];
+            const avatars = members.slice(0, 4).map(m => `<i class="mini-av" title="${esc(m)}">${initial(m)}</i>`).join("")
+                + (members.length > 4 ? `<i class="mini-av more">+${members.length - 4}</i>` : "");
 
             return `
             <div class="project-card">
-                <h3>▣ ${esc(p.name)}</h3>
-                <p>${esc(p.desc || "Chưa có mô tả")}</p>
-                <p>👥 ${members.length} thành viên · ☷ ${count} công việc</p>
-                <p>Quản lý: <b>@${esc(p.owner)}</b></p>
-                <button class="btn" onclick="openMember(${p.id})">＋ Thành viên</button>
-                ${p.owner === currentUser ?
-                    `<button class="btn danger" onclick="deleteProject(${p.id})">Xóa</button>` : ""}
+                <h3>${esc(p.name)}</h3>
+                <p class="pdesc">${esc(p.desc || "Chưa có mô tả")}</p>
+                <div class="card-progress"><span style="width:${pct}%"></span></div>
+                <p class="pmeta">${list.length ? `${done}/${list.length} công việc hoàn thành` : "Chưa có công việc"}</p>
+                <div class="pmembers">${avatars}<span class="pmeta">${members.length} thành viên</span></div>
+                <p class="pmeta">Quản lý: <b>@${esc(p.owner)}</b></p>
+                <div class="pactions">
+                    <button class="btn" onclick="openMember(${p.id})">Thêm thành viên</button>
+                    ${p.owner === currentUser ?
+                        `<button class="btn danger" onclick="deleteProject(${p.id})">Xóa</button>` : ""}
+                </div>
             </div>`;
-        }).join("") || '<p class="muted">Chưa có dự án nào.</p>';
+        }).join("") ||
+        `<div class="empty-state"><h4>Chưa có dự án nào</h4><p>Tạo dự án đầu tiên ở khung phía trên để nhóm công việc và mời thành viên.</p></div>`;
 
     document.getElementById("memberList").innerHTML =
-        users.map(u => `
+        users.map(u => {
+            const shared = projects.filter(p => (p.members || []).includes(u.name) && (p.members || []).includes(currentUser)).length;
+            const tag = u.name === currentUser ? "Bạn" : (shared ? `Chung ${shared} dự án` : "Chưa chung dự án");
+            return `
         <div class="member-row">
-            <span>👤 <b>${esc(u.name)}</b></span>
-            <span class="status-badge">Thành viên hệ thống</span>
-        </div>
-        `).join("");
+            <span class="member-name"><i class="mini-av solo">${initial(u.name)}</i><b>${esc(u.name)}</b></span>
+            <span class="status-badge">${tag}</span>
+        </div>`;
+        }).join("");
 }
 
 function deleteProject(id) {
