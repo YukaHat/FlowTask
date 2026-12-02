@@ -314,6 +314,6 @@ td button:hover { border-color: var(--accent); color: var(--accent); }
 .theme-toggle .i-sun { display: none; }
 :root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
 :root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
-.top-actions { align-items: center; }
+.top-actions { display: flex; align-items: center; gap: 10px; }
 .auth-screen > .theme-toggle { position: fixed; top: 16px; right: 16px; z-index: 5; }
 :root[data-theme="dark"] .google-btn img, :root[data-theme="dark"] .google-btn svg { background: #fff; border-radius: 50%; padding: 2px; width: 22px; height: 22px; }
