@@ -179,16 +179,20 @@
                 <div class="panel progress-panel">
                     <div class="progress-head">
                         <h3>Tiến độ</h3>
-                        <span id="progressText" class="muted">0 / 0 công việc hoàn thành</span>
+                        <span id="progressText" class="muted">0 / 0 công việc</span>
                     </div>
-                    <div class="progress-big"><b id="progressPercent">0%</b> <span class="muted">hoàn thành</span></div>
-                    <div class="seg-bar" role="img" aria-label="Phân bổ công việc theo trạng thái">
-                        <span class="seg seg-todo" id="segTodo"></span><span class="seg seg-doing" id="segDoing"></span><span class="seg seg-done" id="segDone"></span>
-                    </div>
-                    <div class="seg-legend">
-                        <div><b id="statTodo">0</b><span><i class="sd sd-todo"></i>Chưa làm</span></div>
-                        <div><b id="statDoing">0</b><span><i class="sd sd-doing"></i>Đang làm</span></div>
-                        <div><b id="statDone">0</b><span><i class="sd sd-done"></i>Hoàn thành</span></div>
+                    <div class="progress-body">
+                        <div class="donut" id="donut" role="img" aria-label="Phân bổ công việc theo trạng thái">
+                            <div class="donut-center">
+                                <b id="progressPercent">0%</b>
+                                <small>hoàn thành</small>
+                            </div>
+                        </div>
+                        <div class="seg-legend">
+                            <div><span><i class="sd sd-todo"></i>Chưa làm</span><b id="statTodo">0</b></div>
+                            <div><span><i class="sd sd-doing"></i>Đang làm</span><b id="statDoing">0</b></div>
+                            <div><span><i class="sd sd-done"></i>Hoàn thành</span><b id="statDone">0</b></div>
+                        </div>
                     </div>
                 </div>
 

@@ -729,14 +729,15 @@ function renderDashboard() {
     document.getElementById("statDone").textContent = done;
 
     const percent = total ? Math.round(done / total * 100) : 0;
-    const share = n => (total ? n / total * 100 : 0) + "%";
+    const a = total ? todo / total * 100 : 0;
+    const b = total ? (todo + doing) / total * 100 : 0;
 
     document.getElementById("progressPercent").textContent = percent + "%";
     document.getElementById("progressText").textContent =
         total ? `${done} / ${total} công việc` : "Chưa có công việc";
-    document.getElementById("segTodo").style.width = share(todo);
-    document.getElementById("segDoing").style.width = share(doing);
-    document.getElementById("segDone").style.width = share(done);
+    document.getElementById("donut").style.background = total
+        ? `conic-gradient(var(--line-strong) 0 ${a}%, var(--accent) ${a}% ${b}%, var(--green) ${b}% 100%)`
+        : "var(--line)";
 
     document.getElementById("recentTasks").innerHTML =
         list.slice().sort((a, b) => b.id - a.id)
