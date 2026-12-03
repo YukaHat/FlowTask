@@ -93,6 +93,7 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); ou
 .auth-art p { margin: 12px 0 28px; color: #c9d3ff; max-width: 38ch; }
 .auth-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
 .auth-brand.small { color: var(--accent-ink); margin-bottom: 32px; display: none; }
+.auth-tagline { display: none; color: var(--muted); font-size: 14.5px; max-width: 34ch; margin: -22px 0 32px; }
 .logo-mark { width: 28px; height: 28px; color: var(--accent); flex-shrink: 0; }
 .mk { background: var(--surface); color: var(--ink); border-radius: 10px; padding: 6px 18px 8px; max-width: 440px; }
 .mk-title { font-weight: 600; padding: 12px 0; }
@@ -129,6 +130,7 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); ou
     .auth-art { display: none; }
     .auth-card { flex: 1; padding: 24px 20px; }
     .auth-brand.small { display: flex; }
+    .auth-tagline { display: block; }
 }
 
 /* ===== Khung ứng dụng ===== */
