@@ -724,19 +724,19 @@ function renderDashboard() {
     const doing = list.filter(t => t.status === "doing").length;
     const done = list.filter(t => t.status === "done").length;
 
-    document.getElementById("statTotal").textContent = total;
     document.getElementById("statTodo").textContent = todo;
     document.getElementById("statDoing").textContent = doing;
     document.getElementById("statDone").textContent = done;
 
     const percent = total ? Math.round(done / total * 100) : 0;
+    const share = n => (total ? n / total * 100 : 0) + "%";
 
     document.getElementById("progressPercent").textContent = percent + "%";
     document.getElementById("progressText").textContent =
-        `${done} / ${total} công việc hoàn thành`;
-
-    document.getElementById("progressCircle").style.background =
-        `conic-gradient(var(--accent) ${percent}%, var(--line) ${percent}%)`;
+        total ? `${done} / ${total} công việc` : "Chưa có công việc";
+    document.getElementById("segTodo").style.width = share(todo);
+    document.getElementById("segDoing").style.width = share(doing);
+    document.getElementById("segDone").style.width = share(done);
 
     document.getElementById("recentTasks").innerHTML =
         list.slice().sort((a, b) => b.id - a.id)
@@ -746,39 +746,9 @@ function renderDashboard() {
                     <b>${esc(t.title)}</b>
                     <p>${esc(projectTitle(t.projectId))} · @${esc(t.assignee)}</p>
                 </div>
-                <span class="status-badge">${statusText(t.status)}</span>
+                <span class="status-badge"><i class="sd sd-${t.status}"></i>${statusText(t.status)}</span>
             </div>
             `).join("") || '<p class="muted" style="padding:12px 0">Chưa có công việc nào.</p>';
-
-    if (typeof Chart !== "undefined") {
-        const ctx = document.getElementById("statusChart");
-
-        if (chart) chart.destroy();
-
-        chart = new Chart(ctx, {
-            type: "doughnut",
-            data: {
-                labels: ["Chưa làm", "Đang làm", "Hoàn thành"],
-                datasets: [{
-                    data: [todo, doing, done],
-                    backgroundColor: [cssVar("--line-strong"), cssVar("--accent"), cssVar("--green")],
-                    borderWidth: 2, borderColor: cssVar("--surface"),
-                    hoverOffset: 6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: "70%",
-                plugins: {
-                    legend: {
-                        position: "bottom",
-                        labels: { color: cssVar("--ink"), padding: 18, usePointStyle: true }
-                    }
-                }
-            }
-        });
-    }
 }
 
 // ==========================================
