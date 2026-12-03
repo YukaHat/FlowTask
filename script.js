@@ -700,12 +700,9 @@ function renderList() {
             <td class="c-priority"><span class="priority priority-${t.priority.replace(" ", "-")}">${esc(t.priority)}</span></td>
             <td class="c-due${late ? " late" : ""}">${late ? "Quá hạn · " : ""}${formatDate(t.due)}</td>
             <td class="c-status"><span class="status-badge"><i class="sd sd-${t.status}"></i>${statusText(t.status)}</span></td>
-            <td class="c-actions">
-                <button onclick="event.stopPropagation();openDetail(${t.id})">Xem</button>
-                ${t.owner === currentUser ?
-                    `<button onclick="event.stopPropagation();editTask(${t.id})">Sửa</button>
-                     <button class="del" onclick="event.stopPropagation();deleteTask(${t.id})">Xóa</button>` : ""}
-            </td>
+            <td class="c-actions">${t.owner === currentUser
+                ? `<button onclick="event.stopPropagation();editTask(${t.id})">Sửa</button><button class="del" onclick="event.stopPropagation();deleteTask(${t.id})">Xóa</button>`
+                : ""}</td>
         </tr>
         `;
         }).join("") ||
@@ -1007,7 +1004,7 @@ function openDetail(id) {
             <div class="inline-form">
                 <input id="newChecklist" placeholder="Thêm công việc con..."
                        onkeydown="if(event.key==='Enter') addChecklist()">
-                <button class="btn primary" onclick="addChecklist()">Thêm</button>
+                <button class="btn" onclick="addChecklist()">Thêm</button>
             </div>` : ""}
         </div>
 
@@ -1023,7 +1020,7 @@ function openDetail(id) {
                 `).join("") || '<p class="muted">Chưa có bình luận.</p>'}
             </div>
             <textarea id="commentText" rows="2" placeholder="Viết bình luận..."></textarea>
-            <button class="btn primary" onclick="addComment()">Gửi bình luận</button>
+            <button class="btn" onclick="addComment()">Gửi bình luận</button>
         </div>
 
         <div class="detail-section">
@@ -1037,7 +1034,7 @@ function openDetail(id) {
 
         <div class="modal-footer">
             ${t.owner === currentUser ?
-                `<button class="btn" onclick="closeDetail();editTask(${t.id})">Chỉnh sửa</button>` : ""}
+                `<button class="btn primary" onclick="closeDetail();editTask(${t.id})">Chỉnh sửa</button>` : ""}
             <button class="btn" onclick="closeDetail()">Đóng</button>
         </div>
     `;
