@@ -308,6 +308,7 @@ function startApp() {
     checkNotifications();
     updateNoticeCount();
     showPage("dashboard");
+    maybeStartTour();
 }
 
 // ==========================================
@@ -1452,4 +1453,154 @@ function renderDayDetail(date) {
         ? list.map(t => `<button class="today-row" onclick="openDetail(${t.id})"><b>${esc(t.title)}</b><small>${esc(projectTitle(t.projectId))}</small><span class="due">${statusText(t.status)}</span></button>`).join("")
         : `<p class="muted day-empty">Không có công việc ngày này.</p>`)
         + `<button class="btn full" onclick="openTask(); const f = document.getElementById('fDue'); if (f) f.value = '${date}'">Tạo công việc ngày này</button>`;
+}
+
+
+// ==========================================
+// HƯỚNG DẪN LẦN ĐẦU
+// ==========================================
+
+const fieldOf = id => () => document.getElementById(id).closest(".field");
+
+const TOUR_STEPS = [
+    { target: () => document.querySelector(".top-actions .btn.primary"), click: true, next: "Mở form",
+      title: "Bắt đầu từ đây", text: "Bấm nút “Tạo công việc” để thêm việc đầu tiên của bạn. Hướng dẫn sẽ chỉ từng ô trong form." },
+    { target: fieldOf("fTitle"), title: "Tên công việc",
+      text: "Ghi ngắn gọn việc cần làm, ví dụ “Nộp báo cáo cuối kỳ”. Đây là ô duy nhất bắt buộc." },
+    { target: fieldOf("fDesc"), title: "Mô tả chi tiết",
+      text: "Thêm ghi chú, yêu cầu hoặc tài liệu liên quan. Có thể để trống." },
+    { target: fieldOf("fProject"), title: "Dự án",
+      text: "Chọn “Công việc cá nhân” hoặc một dự án nhóm. Dự án được tạo ở mục Dự án." },
+    { target: fieldOf("fAssignee"), title: "Người phụ trách",
+      text: "Ai sẽ làm việc này. Mặc định là bạn, và có thể giao cho tài khoản khác trên trình duyệt này." },
+    { target: fieldOf("fStatus"), title: "Trạng thái",
+      text: "Việc đang ở bước nào: Chưa làm, Đang làm hay Hoàn thành. Sau này bạn cũng đổi được bằng cách kéo thẻ trên Kanban." },
+    { target: fieldOf("fPriority"), title: "Mức độ ưu tiên",
+      text: "Cao, Trung bình hoặc Thấp. Mức này hiện thành nhãn màu trên thẻ để bạn nhận ra việc gấp." },
+    { target: fieldOf("fStart"), title: "Ngày bắt đầu", text: "Ngày bạn dự định bắt đầu làm. Có thể để trống." },
+    { target: fieldOf("fDue"), title: "Hạn hoàn thành",
+      text: "Việc quá hạn hoặc đến hạn hôm nay sẽ hiện ở đầu trang Tổng quan, và hạn cũng quyết định ngày việc xuất hiện trên Lịch." },
+    { target: fieldOf("fLabels"), title: "Nhãn phân loại",
+      text: "Gõ vài từ khóa cách nhau bằng dấu phẩy, ví dụ “Thiết kế, Kiểm thử”, để dễ nhận ra nhóm việc." },
+    { target: () => document.querySelector("#taskModal .modal-footer .btn.primary"), title: "Lưu lại", next: "Xong",
+      text: "Bấm nút này để thêm việc. Sau đó bạn sẽ thấy nó ở Tổng quan, Kanban, Danh sách và Lịch." }
+];
+
+let tour = null;
+
+function tourKey() { return "tf_tour_" + currentUser; }
+
+function maybeStartTour() {
+    let seen = true;
+    try { seen = !!localStorage.getItem(tourKey()); } catch (e) {}
+    if (seen) return;
+    setTimeout(() => { if (!tour && !document.getElementById("app").hidden) startTour(); }, 700);
+}
+
+function startTour() {
+    if (tour) return;
+    closeTask();
+    showPage("dashboard");
+    window.scrollTo(0, 0);
+
+    const layer = document.createElement("div");
+    layer.className = "tour-layer";
+    layer.innerHTML = `
+        <div class="tour-block"></div>
+        <div class="tour-hole"></div>
+        <div class="tour-tip" role="dialog" aria-label="Hướng dẫn" aria-live="polite">
+            <i class="tour-arrow"></i>
+            <p class="tour-step"></p>
+            <h4 class="tour-title"></h4>
+            <p class="tour-text"></p>
+            <div class="tour-actions">
+                <button type="button" class="tour-skip">Bỏ qua</button>
+                <span>
+                    <button type="button" class="btn tour-back">Quay lại</button>
+                    <button type="button" class="btn primary tour-next">Tiếp</button>
+                </span>
+            </div>
+        </div>`;
+    document.body.appendChild(layer);
+
+    tour = { i: 0, layer, hole: layer.querySelector(".tour-hole"), tip: layer.querySelector(".tour-tip") };
+    tour.layer.querySelector(".tour-skip").onclick = () => endTour(true);
+    tour.layer.querySelector(".tour-back").onclick = () => showTourStep(tour.i - 1);
+    tour.layer.querySelector(".tour-next").onclick = tourNext;
+    tour.hole.onclick = () => { if (TOUR_STEPS[tour.i].click) tourNext(); };
+
+    tour.onResize = () => positionTour();
+    tour.onKey = e => { if (e.key === "Escape") { e.stopPropagation(); endTour(true); } };
+    window.addEventListener("resize", tour.onResize);
+    document.addEventListener("keydown", tour.onKey, true);
+
+    showTourStep(0);
+}
+
+function tourNext() {
+    const step = TOUR_STEPS[tour.i];
+    if (step.click) {
+        step.target().click();
+        setTimeout(() => { if (tour) showTourStep(1); }, 250);
+    } else if (tour.i === TOUR_STEPS.length - 1) {
+        endTour(false);
+    } else {
+        showTourStep(tour.i + 1);
+    }
+}
+
+function showTourStep(i) {
+    if (i === 0 && document.getElementById("taskModal").classList.contains("show")) closeTask();
+    tour.i = i;
+    const step = TOUR_STEPS[i];
+    const L = tour.layer;
+
+    L.querySelector(".tour-step").textContent = `Bước ${i + 1} / ${TOUR_STEPS.length}`;
+    L.querySelector(".tour-title").textContent = step.title;
+    L.querySelector(".tour-text").textContent = step.text;
+    L.querySelector(".tour-next").textContent = step.next || "Tiếp";
+    L.querySelector(".tour-back").style.visibility = i === 0 ? "hidden" : "visible";
+    tour.hole.classList.toggle("click", !!step.click);
+
+    const target = step.target();
+    if (target && target.scrollIntoView) target.scrollIntoView({ block: "center", inline: "nearest" });
+    requestAnimationFrame(() => { positionTour(); L.querySelector(".tour-next").focus({ preventScroll: true }); });
+}
+
+function positionTour() {
+    if (!tour) return;
+    const target = TOUR_STEPS[tour.i].target();
+    if (!target) return;
+    const r = target.getBoundingClientRect();
+    const pad = 6, vw = window.innerWidth, vh = window.innerHeight;
+
+    Object.assign(tour.hole.style, {
+        left: r.left - pad + "px", top: r.top - pad + "px",
+        width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px"
+    });
+
+    const width = Math.min(340, vw - 24);
+    tour.tip.style.width = width + "px";
+    const h = tour.tip.offsetHeight;
+    const below = vh - (r.bottom + pad) >= h + 24;
+    let top = below ? r.bottom + pad + 14 : r.top - pad - 14 - h;
+    top = Math.max(8, Math.min(top, vh - h - 8));
+    const left = Math.max(12, Math.min(r.left + r.width / 2 - width / 2, vw - width - 12));
+    tour.tip.style.top = top + "px";
+    tour.tip.style.left = left + "px";
+
+    const arrow = tour.tip.querySelector(".tour-arrow");
+    arrow.className = "tour-arrow " + (below ? "up" : "down");
+    arrow.style.left = Math.max(16, Math.min(r.left + r.width / 2 - left - 8, width - 32)) + "px";
+}
+
+function endTour(skipped) {
+    if (!tour) return;
+    window.removeEventListener("resize", tour.onResize);
+    document.removeEventListener("keydown", tour.onKey, true);
+    tour.layer.remove();
+    tour = null;
+    try { localStorage.setItem(tourKey(), "1"); } catch (e) {}
+    if (skipped) closeTask();
+    else { const t = document.getElementById("fTitle"); if (t) t.focus(); }
 }
